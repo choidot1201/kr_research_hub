@@ -1,0 +1,5 @@
+.DS_Store
+# symlinks to local projects (Monitor has secrets) — never publish
+monitor
+amazon
+pipeline

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>KR Research Hub</title>
+<style>
+  :root { --bg: #f9faf5; --text: #1c1e15; --muted: #6c7260; --border: #e3e8d6; --accent: #5fa817; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14170f; --text: #edf1e4; --muted: #a7ae97; --border: #333a26; --accent: #97e844; }
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.5 -apple-system, "Pretendard", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  nav { display: flex; align-items: center; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+  nav strong { margin-right: 16px; font-size: 14px; }
+  nav a { padding: 12px 14px; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+  nav a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  nav .open { margin-left: auto; font-size: 12px; }
+  iframe { flex: 1; width: 100%; border: 0; }
+  iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<nav>
+  <strong>KR Research Hub</strong>
+  <a href="#monitor">KR HC/Consumer Monitor</a>
+  <a href="#amazon">Amazon Tracker</a>
+  <a href="#pipeline">Global Pipeline</a>
+  <a class="open" id="open-tab" target="_blank" rel="noopener">새 창으로 ↗</a>
+</nav>
+<!-- Each app stays in its own folder (symlinked here) and runs isolated in an iframe. -->
+<iframe id="monitor" title="KR HC/Consumer Monitor" hidden></iframe>
+<iframe id="amazon" title="Amazon Tracker" hidden data-public="https://choidot1201.github.io/Amazon-Ranking-dashboard/"></iframe>
+<iframe id="pipeline" title="Global Pipeline" hidden data-public="https://choidot1201.github.io/clinical_pipeline_tracker/"></iframe>
+<script>
+  // Local: symlinked folders, all tabs. Public (GitHub Pages): deployed URLs, no Monitor (needs local secrets).
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (!LOCAL) {
+    document.getElementById('monitor').remove();
+    document.querySelector('nav a[href="#monitor"]').remove();
+  }
+  function srcOf(f) { return LOCAL ? f.id + '/' : f.dataset.public; }
+  function show() {
+    var id = location.hash.slice(1);
+    if (!document.getElementById(id)) id = document.querySelector('iframe').id;
+    document.querySelectorAll('iframe').forEach(function (f) {
+      var on = f.id === id;
+      if (on && !f.src) f.src = srcOf(f);   // lazy-load on first visit, keep alive after
+      f.hidden = !on;
+    });
+    document.querySelectorAll('nav a[href]').forEach(function (a) {
+      a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id);
+      if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page');
+    });
+    document.getElementById('open-tab').href = srcOf(document.getElementById(id));
+  }
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>
